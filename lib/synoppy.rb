@@ -6,7 +6,7 @@ require "uri"
 
 # Official Ruby SDK for the Synoppy web-data API.
 module Synoppy
-  VERSION = "1.0.0"
+  VERSION = "1.1.0"
   DEFAULT_BASE_URL = "https://synoppy.com"
 
   # Raised when the API returns an error response.
@@ -93,13 +93,16 @@ module Synoppy
     #
     # prompt: natural-language instruction describing the JSON to return.
     #         `instruction:` is accepted as an alias for `prompt:`.
+    # schema: optional JSON Schema (a Hash) to constrain the output shape.
+    #         When provided, `data` conforms to it.
     #
     # Returns { success, url, model, data, metadata, truncated,
     # usage:{ inputTokens, outputTokens }, latencyMs, creditsUsed, creditsRemaining }.
-    def extract(url, prompt: nil, instruction: nil)
+    def extract(url, prompt: nil, instruction: nil, schema: nil)
       body = { url: url }
       prompt ||= instruction
       body[:prompt] = prompt unless prompt.nil?
+      body[:schema] = schema unless schema.nil?
       request("/api/extract", body)
     end
 
@@ -144,6 +147,28 @@ module Synoppy
     # creditsUsed, creditsRemaining }.
     def images(url)
       request("/api/images", { url: url })
+    end
+
+    # Web search -> clean, ranked results (requires a key).
+    #
+    # query          : the search query (required).
+    # max_results    : number of results to return (1-15).
+    # markdown       : also read each result to clean markdown, in one trip (boolean).
+    # include_domains: only return results from these domains (array of strings).
+    # exclude_domains: never return results from these domains (array of strings).
+    # fanout         : expand the query into variations for higher recall (boolean,
+    #                  costs more).
+    #
+    # Returns { success, query, results:[{ title, url, snippet, markdown? }],
+    # latencyMs, creditsUsed, creditsRemaining }.
+    def search(query, max_results: nil, markdown: nil, include_domains: nil, exclude_domains: nil, fanout: nil)
+      body = { query: query }
+      body[:maxResults] = max_results unless max_results.nil?
+      body[:markdown] = markdown unless markdown.nil?
+      body[:includeDomains] = include_domains unless include_domains.nil?
+      body[:excludeDomains] = exclude_domains unless exclude_domains.nil?
+      body[:fanout] = fanout unless fanout.nil?
+      request("/api/search", body)
     end
 
     # Take actions on a page (click, type, navigate). Coming soon —
