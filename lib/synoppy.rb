@@ -6,7 +6,7 @@ require "uri"
 
 # Official Ruby SDK for the Synoppy web-data API.
 module Synoppy
-  VERSION = "1.1.0"
+  VERSION = "1.1.1"
   DEFAULT_BASE_URL = "https://synoppy.com"
 
   # Raised when the API returns an error response.

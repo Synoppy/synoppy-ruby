@@ -98,9 +98,20 @@ m["source"]          # "sitemap" | "links"
 m["domain"]
 ```
 
-### `extract(url, prompt:)`
+### `search(query, ...)`
 
-`POST /api/extract`. AI-structured JSON extraction (requires a key). `instruction:` is accepted as an alias for `prompt:`.
+`POST /api/search`. Search the live web — ranked results with clean source URLs (requires a key).
+
+```ruby
+found = client.search("best open-weight LLMs 2026", max_results: 5, markdown: true)
+found["results"]     # [{ "title", "url", "snippet", "markdown"? }]
+found["count"]
+# Also: include_domains:, exclude_domains:, fanout:
+```
+
+### `extract(url, prompt:, schema:)`
+
+`POST /api/extract`. AI-structured JSON extraction (requires a key). `instruction:` is accepted as an alias for `prompt:`; pass `schema:` (a JSON Schema as a Hash) to constrain the output to that exact shape (typed output).
 
 ```ruby
 result = client.extract("https://news.ycombinator.com", prompt: "Return { title, summary, topics }")
@@ -109,6 +120,13 @@ result["model"]
 result["metadata"]
 result["truncated"]
 result["usage"]      # { "inputTokens", "outputTokens" }
+
+# Typed output — data matches the schema exactly
+typed = client.extract("https://stripe.com/pricing", schema: {
+  type: "object",
+  properties: { plans: { type: "array", items: { type: "object",
+    properties: { name: { type: "string" }, price: { type: "string" } } } } }
+})
 ```
 
 ### `classify(url, labels:)`
